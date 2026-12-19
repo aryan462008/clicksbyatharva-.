@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /bookedDates/{dateId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['category', 'createdAt', 'legacyDefault'])
+        && request.resource.data.category in [
+          'Wedding', 'Pre-Wedding', 'Engagement',
+          'Maternity', 'Birthday / Family', 'Other Events'
+        ];
+      allow update, delete: if false;
+    }
+    match /privateBookings/{bookingId} {
+      allow read, write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
